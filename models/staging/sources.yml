@@ -1,0 +1,29 @@
+version: 2
+
+sources:
+  - name: fintech_raw
+    description: "Raw tables ingested from CSV files using COPY INTO in databricks"
+    database: workspace
+    schema: dbt_dev
+    config:
+      freshness:
+        warn_after: {count: 24, period: hour}
+        error_after: {count: 48, period: hour}
+      loaded_at_field: created_at
+    
+    tables:
+    - name: raw_customers
+      description: "Raw table for customers"
+      config:
+        loaded_at_field: updated_at
+    
+    - name: raw_accounts
+      description: "Bank accounts for customers"
+    
+    - name: raw_transactions
+      description: "Raw events financial transactions"
+
+    - name: raw_exchange_rates
+      description: "Daily exchange rates"
+      config:
+        loaded_at_field: rate_date

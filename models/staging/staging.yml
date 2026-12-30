@@ -1,0 +1,86 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: "‘Cleaned and standardised customers (1 row per customer)"
+    columns:
+      - name: customer_id
+        description: "Customer PK"
+        data_tests:
+          - unique
+          - not_null
+      - name: kyc_status
+        description: "Standardised KYC verification status in uppercase"
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['PENDING', 'VERIFIED', 'REJECTED']
+      - name: risk_tier
+        description: "Client risk level, standardised in uppercase."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['LOW', 'MEDIUM', 'HIGH']
+      - name: credit_limit_eur
+        description: "Customer’s credit limit in euros."
+        data_tests:
+          - not_null
+
+  - name: stg_accounts
+    description: "Cleaned bank accounts and account statuses in uppercase"
+    columns:
+      - name: account_id
+        description: "Bank Account PK"
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: "Foreign key to stg_customers"
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+              config:
+                severity: warn
+
+  - name: stg_transactions
+    description: "Deduplicated transactions with amounts in DECIMAL and standardised text"
+    columns:
+      - name: transaction_id
+        description: "Primary key of the transaction after filtering out null values and deduplicating"
+        data_tests:
+          - unique
+          - not_null
+      - name: account_id
+        description: "Account associated with the transaction"
+        data_tests:
+          - not_null
+      - name: amount
+        description: "Transaction amount in its original currency (negative for refunds)."
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+      - name: status
+        description: "Standardised transaction status in uppercase."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['COMPLETED', 'PENDING', 'FAILED', 'REVERSED']
+
+  - name: stg_exchange_rates
+    description: "Daily exchange rates EUR-USD"
+    columns:
+      - name: rate_date
+        description: "Date of exchange date"
+        data_tests:
+          - not_null
+      - name: exchange_rate
+        description: "Rate of exchange date"
+        data_tests:
+          - not_null
